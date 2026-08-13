@@ -1,0 +1,10 @@
+gambar.docx
+konsul.md
+
+# Temporary files
+*.tmp
+extracted_image_*
+
+# OS files
+.DS_Store
+Thumbs.db
