@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Analisis Jarak Sentroid - Upload Data</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.min.js"></script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <h1>📊 Dashboard Analisis Jarak Sentroid</h1>
+            <p>Unggah file Excel data koordinat Before-After untuk analisis pergeseran titik</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Upload Section -->
+        <div id="uploadSection" class="upload-section">
+            <div class="upload-card">
+                <div class="upload-icon">📁</div>
+                <h2>Unggah File Data Centroid</h2>
+                <p class="upload-description">
+                    Pilih file Excel (.xlsx atau .xls) yang berisi data koordinat Before-After
+                </p>
+
+                <!-- File Input -->
+                <div class="file-input-wrapper">
+                    <input 
+                        type="file" 
+                        id="fileInput" 
+                        accept=".xlsx,.xls" 
+                        class="file-input"
+                    >
+                    <label for="fileInput" class="file-label">
+                        <span class="file-label-text">Klik untuk memilih file atau drag & drop</span>
+                    </label>
+                </div>
+
+                <div class="file-info">
+                    <p><strong>Format file yang didukung:</strong> Excel (.xlsx, .xls)</p>
+                    <p><strong>Struktur data yang diharapkan:</strong></p>
+                    <ul>
+                        <li>Sheet 1: Data dengan kolom FID, X Before, Y Before, X After, Y After</li>
+                        <li>Atau Sheet dengan nama: BEFORE ASLI dan AFTER ASLI</li>
+                    </ul>
+                </div>
+
+                <!-- File Name Display -->
+                <div id="fileNameDisplay" class="file-name-display" style="display: none;">
+                    <p><strong>File:</strong> <span id="fileName"></span></p>
+                </div>
+
+                <!-- Loading Indicator -->
+                <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Memproses file...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="success-message" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section (Hidden by default) -->
+        <div id="dashboardSection" class="dashboard-section" style="display: none;">
+            <!-- Reset Button -->
+            <div class="reset-button-container">
+                <button id="resetButton" class="reset-button">
+                    ← Kembali Upload File Lain
+                </button>
+            </div>
+
+            <!-- Insights -->
+            <div class="insights-box">
+                <div class="insights-title">🎯 Key Insights</div>
+                <ul class="insights-list" id="insightsList">
+                    <li>Menghitung insights...</li>
+                </ul>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="metrics-grid" id="metricsGrid">
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+                <div class="skeleton-card"></div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <!-- Histogram -->
+                <div class="chart-card">
+                    <div class="chart-title">📈 Distribusi Jarak Horizontal</div>
+                    <div class="chart-container">
+                        <canvas id="histChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Compass Rose -->
+                <div class="chart-card">
+                    <div class="chart-title">🧭 Arah Pergeseran (Compass Rose)</div>
+                    <div class="chart-container">
+                        <canvas id="compassChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Percentiles Chart -->
+            <div class="chart-card" style="margin-bottom: 2rem;">
+                <div class="chart-title">📊 Distribusi Persentil Jarak</div>
+                <div class="chart-container" style="height: 250px;">
+                    <canvas id="percentileChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Quadrant Analysis -->
+            <div class="quadrant-section">
+                <div class="quadrant-title">🔲 Analisis Pergeseran per Kuadran</div>
+                <div class="quadrant-grid" id="quadrantGrid">
+                    <div class="skeleton-quad"></div>
+                    <div class="skeleton-quad"></div>
+                    <div class="skeleton-quad"></div>
+                    <div class="skeleton-quad"></div>
+                </div>
+            </div>
+
+            <!-- Statistics Table -->
+            <div class="stats-section">
+                <div class="stats-title">📋 Statistik Detail Pergeseran</div>
+                <table class="stats-table" id="statsTable">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Nilai</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="statsBody">
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem;">Memproses data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Direction Statistics -->
+            <div class="stats-section">
+                <div class="stats-title">🧭 Statistik Arah Pergeseran</div>
+                <table class="stats-table" id="directionTable">
+                    <thead>
+                        <tr>
+                            <th>Arah</th>
+                            <th>Jumlah Titik</th>
+                            <th>Persentase</th>
+                            <th>Rata-rata Jarak</th>
+                        </tr>
+                    </thead>
+                    <tbody id="directionBody">
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 2rem;">Memproses data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Data Table -->
+            <div class="stats-section">
+                <div class="stats-title">📑 Detail Data Titik (50 Pertama)</div>
+                <div class="table-wrapper">
+                    <table class="stats-table" id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>FID</th>
+                                <th>X Before</th>
+                                <th>Y Before</th>
+                                <th>X After</th>
+                                <th>Y After</th>
+                                <th>Jarak</th>
+                                <th>Arah (°)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dataBody">
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 2rem;">Memproses data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <div class="footer-content">
+            <p>Dashboard Analisis Jarak Sentroid | Aplikasi Web untuk Analisis Pergeseran Koordinat | © 2024</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
